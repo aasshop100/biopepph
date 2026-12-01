@@ -369,6 +369,15 @@ const PRODUCTS = {
       { label: 'Box',           desc: '10 vials per box · BAC water NOT included',                            priceAdd: 0, soldOut: true },
     ],
   },
+  'fm-gtt-1500mg': {
+    name: '💖 FM GTT 1500MG', price: 699, origPrice: null, emoji: '✨',
+    tag: 'New', tagClass: 'new', cat: 'Anti-oxidant',
+    desc: 'FM 1500mg reduced glutathione for skin brightening, antioxidant protection, and cellular detox.',
+    variants: [
+      { label: 'Vial Only',             desc: 'Glutathione vial only - BAC WATER NOT INCLUDED',                priceAdd: -49   },
+      { label: 'Vial with Pharma Bac',  desc: '1 Glutathione Vial & 1 Pharma Bac Water',                       priceAdd: 0     },
+    ],
+  },
   'generic-gtt-2500mg': {
     name: '💖 Generic GTT 2500mg', price: 5500, origPrice: null, emoji: '✨',
     tag: 'New', tagClass: 'new', cat: 'Anti-Aging',
@@ -1052,6 +1061,7 @@ const SHEET_MAP = {
   'fuan-gtt-1500mg':        { variants: { 'Vial Only': 'P-0024', 'Box': 'P-0025' } },
   'generic-gtt-2500mg':     { variants: { 'Vial Only': 'P-0026', 'Kit': 'P-0027' } },
   'forges-gtt-1500mg':      { variants: { 'Vial Set': 'P-0028', 'Box': 'P-0029' } },
+  'fm-gtt-1500mg':          'P-0059',
   'forges-gtt-600mg':       'P-0057',
   'tad-600mg':              'P-0058',
   'glutathione-1200mg-box-preorder':      'P-0030',

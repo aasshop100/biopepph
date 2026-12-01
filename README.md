@@ -103,6 +103,16 @@ One change spans this repo, the sheet, and the back-office repo. Skipping a step
 
 ## Changelog
 
+### 2026-12-02 — New card: 💖 FM GTT 1500MG
+- New Anti-oxidant card `fm-gtt-1500mg` = **💖 FM GTT 1500MG**, two options sharing one stock pool: **Vial Only ₱650** and **Vial with Pharma Bac ₱699**. `New` badge, starting **stock 30**.
+- Sheet **P-0059**, options **O-0085 / O-0086**, Catalog rows **83 + 84** (first blank rows — validation already present, no `insertDimension`).
+- **Sort Order 6.5**, so it lands 3rd in the grid, between 💖 FUAN GTT 1500MG (5) and 💖 Generic GTT 2500mg (7). A whole 6 is already the FUAN Box row and ties are not ordered deterministically — the fraction avoids renumbering everything below, same trick as TAD 600mg's 10.5.
+- Plain-string `SHEET_MAP` entry (`'fm-gtt-1500mg': 'P-0059'`), so **both sheet Option Names must stay exactly `Vial Only` and `Vial with Pharma Bac`** — that string is the live match key; rename either in the sheet and the option vanishes from the card.
+- Heart is **U+1F496** (written from Node as `'💖'`, verified by codepoint), matching every other gluta card.
+- `check-consistency.js` **caught a real bug before the push**: the card markup used `&middot;`/`&#8369;` where every sibling uses the literal `·` and `₱`. The entity text also leaked into the Builder tab's "NOW: sub-line" column, which is what Rachelle reads. Fixed to literal characters — **write card copy with literal characters, not HTML entities.**
+- Builder tab regenerated (59 dropdown choices), `check-consistency.js` PASS (2 pre-existing GHK-Cu casing warnings), cache-bust `script.js?v=20261202`.
+- Verified on localhost against the LIVE sheet: card renders 3rd, `sheetSort` 6.5 arrived from the sheet (that number is baked nowhere), both options priced from the sheet, modal correct, manufacturer picker correctly hidden, add-to-cart line carried **`optionId O-0086`**, no console errors, no overflow at 375px.
+
 ### 2026-11-21 — KPV 30mg price increase
 - **KPV 30mg** repriced: **Vial Only ₱1,200 → ₱1,300**, **Complete Set ₱1,500 → ₱1,600**. Sheet `Catalog` rows 58/59 (O-0021 / O-0022) are the source of truth; `script.js` base price 1500 → 1600 (Vial Only keeps `priceAdd: -300`) and the baked card price in `index.html` went to `from ₱1,300`.
 - Builder tab regenerated, `check-consistency.js` PASS (2 pre-existing GHK-Cu casing warnings), cache-bust `script.js?v=20261121a`.
