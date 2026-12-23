@@ -103,6 +103,14 @@ One change spans this repo, the sheet, and the back-office repo. Skipping a step
 
 ## Changelog
 
+### 2026-12-23 — Hero button is now "Product Photos"
+- The hero's **Shop Now →** button is **replaced** by **Product Photos →**, linking to the Google Drive folder `PRODUCT PHOTOS` (`1tE3K5RCFjAugn58TweUvU0fP_6uPyKlS`, 24 images named by product). `index.html` only — same `.btn-primary`, no CSS, no `script.js`, so **no cache-bust**.
+- `target="_blank" rel="noopener"`, and a plain anchor on purpose: Messenger's in-app browser blocks `window.open` but follows an anchor, and if it opens in the same webview the cart survives in `localStorage`.
+- **The folder was verified publicly viewable** (fetched logged-out: no sign-in redirect, no "Request access"). **If its sharing is ever set back to Restricted, every buyer hits a request-access screen** — nothing on the site can detect that.
+- Photos can be added, replaced or deleted in Drive with no code change: the button points at the folder, not at files.
+- **Trade-off Lester accepted:** Shop Now was the hero's only CTA and scrolled to the grid; the hero now sends visitors off-site instead. Keeping both buttons was offered (`.hero-actions` is a centred flex row and takes a second for free) and declined.
+- An earlier design — a per-card `Product Photo` link fed by a new `Photo Link` column on the Catalog tab — was **dropped before any of it was built**. See `docs/superpowers/specs/2026-12-23-product-photo-link-design.md`.
+
 ### 2026-12-23 — Two SOON cards + welcome pop-up poster
 - **Two upcoming products posted as cards #1 and #2**, not orderable: `pen-type-tirz15` = **PEN TYPE - TIRZ15** (Weight Loss, one option **Pen Set ₱1,999** — *1 GLP Disposable Pen · 6mm Needle Heads · Alcohol Pads*) and `lumina-glow-1750mg` = **⭐ LUMINA GLOW 1750MG** (Anti-oxidant, **Vial Only ₱999**). Both show a teal **SOON** badge, a SOON overlay and a disabled SOON button. No photos — the ✨ placeholder, Lester's choice.
 - Sheet **P-0060 / O-0087** and **P-0061 / O-0088**, Catalog rows **85 + 86** (first blank rows, validation already there — verified col F/J came back `boolValue` with BOOLEAN validation and the prices numeric with the `"₱"#,##0` format copied from I83).
