@@ -103,6 +103,21 @@ One change spans this repo, the sheet, and the back-office repo. Skipping a step
 
 ## Changelog
 
+### 2026-12-23 — Two SOON cards + welcome pop-up poster
+- **Two upcoming products posted as cards #1 and #2**, not orderable: `pen-type-tirz15` = **PEN TYPE - TIRZ15** (Weight Loss, one option **Pen Set ₱1,999** — *1 GLP Disposable Pen · 6mm Needle Heads · Alcohol Pads*) and `lumina-glow-1750mg` = **⭐ LUMINA GLOW 1750MG** (Anti-oxidant, **Vial Only ₱999**). Both show a teal **SOON** badge, a SOON overlay and a disabled SOON button. No photos — the ✨ placeholder, Lester's choice.
+- Sheet **P-0060 / O-0087** and **P-0061 / O-0088**, Catalog rows **85 + 86** (first blank rows, validation already there — verified col F/J came back `boolValue` with BOOLEAN validation and the prices numeric with the `"₱"#,##0` format copied from I83).
+- **Sort Order 0.1 and 0.2.** Everything else starts at 1, so the two land first and second with nothing renumbered.
+- **New `soon: true` flag on the `PRODUCTS` entry.** It forces `prod.soldOut = 'SOON'` (card overlay, card button, modal button and the option row all print a string `soldOut` as their label), sets every option's `soldOut` to `'SOON'`, skips the unlock-on-restock branch in `applyCatalog()`, and makes `addFromModal()` refuse. **To launch one: delete `soon: true` and give the sheet row stock — nothing else.**
+- **`reorderUnavailableCards()` had to change.** It sweeps anything with `soldOut` to the bottom of the grid, which is exactly where an announcement must not go; a `soon` card is now bucketed as available and keeps its sheet Sort Order.
+- **`variantSoldOut()` returned `!!variant.soldOut`**, which flattened `'SOON'` to `true` and made the option row read "Sold Out" while everything else said SOON. It now returns the value as-is. Caught on localhost, not in review.
+- The popup **does** open on a SOON card (Lester's choice) so the contents can be read; its button is disabled.
+- **Welcome poster** `images/welcome-pen-poster.jpg`, shown over the storefront **once per browser session** (`sessionStorage` key `biopep_welcome_poster_v1` — bump the `_v1` to re-show a new poster to everyone). Tapping the artwork or the pink bar closes it and scrolls to the pen card with a 2.2 s pink outline; ✕, backdrop and Escape just close. `index.html` only. The poster's NCR / Lalamove / 6–9PM terms stay on the artwork — Lester chose not to repeat them in the pen's popup.
+- **Two timing traps in the poster.** Hiding the overlay reflows the page and **cancels a scroll started in the same frame**, so the scroll is deferred by a double `requestAnimationFrame`; and `scrollIntoView` queued across the grid's async re-sort arrives late or not at all, so the target is computed and passed to `window.scrollTo`. `sessionStorage` is read and written inside `try` — it throws in some in-app browsers, and the poster must never take the storefront down with it.
+- Builder tab regenerated (59 → **61** dropdown choices), `check-consistency.js` **PASS** (40 cards, 2 pre-existing GHK-Cu casing warnings), cache-bust `script.js?v=20261223` and `style.css?v=20261223` on all five pages.
+- Verified on localhost against the LIVE sheet: grid order `pen-type-tirz15`, `lumina-glow-1750mg`, then the gluta cards; `sheetSort` 0.1 / 0.2 arrived **from the sheet**; both modals read SOON on button and option row; calling `addFromModal()` directly added nothing; the poster showed once and not on reload; console clean; no overflow at 375 px.
+- Spec: `docs/superpowers/specs/2026-12-23-soon-cards-and-welcome-poster-design.md`.
+
+
 ### 2026-12-02 — New card: 💖 FM GTT 1500MG
 - New Anti-oxidant card `fm-gtt-1500mg` = **💖 FM GTT 1500MG**, two options sharing one stock pool: **Vial Only ₱650** and **Vial with Pharma Bac ₱699**. `New` badge, starting **stock 30**.
 - Sheet **P-0059**, options **O-0085 / O-0086**, Catalog rows **83 + 84** (first blank rows — validation already present, no `insertDimension`).

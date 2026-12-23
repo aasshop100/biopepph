@@ -860,6 +860,7 @@ h2 span { color: var(--pink-dark); }
 .pcard-tag.sold-out { background: #6b7280; }
 .pcard-tag.preorder { background: #d97706; }
 .pcard-tag.sale { background: #e11d48; }
+.pcard-tag.soon { background: #0d9488; } /* coming soon — posted, not yet orderable */
 .pcard-tag.closed { background: #6b7280; z-index: 3; } /* sits above .soldout-overlay */
 .pcard-cutoff { font-size: 0.7rem; color: #d97706; font-weight: 600; margin: 4px 0 0; }
 .pcard-cutoff.closed { color: #6b7280; }
@@ -2959,4 +2960,93 @@ body.inner-page { background: var(--pink-pale); min-height: 100vh; }
   padding: 10px 12px;
   margin-top: 14px;
   line-height: 1.6;
+}
+
+/* ================================================
+   WELCOME POSTER — once-per-visit pop-up on the storefront
+   ================================================ */
+.wposter-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(17, 17, 17, 0.62);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  overflow-y: auto;
+}
+.wposter-overlay[hidden] { display: none; }
+.wposter-overlay.open { opacity: 1; }
+
+.wposter {
+  position: relative;
+  width: min(440px, 100%);
+  margin: auto;
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+  transform: translateY(14px) scale(0.98);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wposter-overlay.open .wposter { transform: none; }
+
+.wposter-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+}
+
+.wposter-cta {
+  margin: 0;
+  padding: 11px 12px;
+  background: var(--pink-dark);
+  color: var(--white);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.wposter-cta:hover { background: var(--pink-deep); }
+
+.wposter-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.55);
+  color: var(--white);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.wposter-close:hover { background: rgba(17, 17, 17, 0.8); }
+
+@media (max-width: 480px) {
+  .wposter-overlay { padding: 12px; }
+  .wposter { width: 100%; }
+  .wposter-cta { font-size: 0.8rem; }
+}
+
+/* Brief highlight when the welcome poster sends you to its product card */
+.pcard-spotlight {
+  outline: 3px solid var(--pink-dark);
+  outline-offset: 3px;
+  box-shadow: var(--shadow-pink);
+  transition: outline-color 0.3s ease, box-shadow 0.3s ease;
 }

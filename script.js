@@ -8,6 +8,28 @@ const WHATSAPP_NUMBER = '639171132273';
 // variants: Complete Set = listed price (priceAdd:0), Vial and Bac = complete - 100 (priceAdd:-100), Vial Only = complete - 200 (priceAdd:-200)
 const PRODUCTS = {
 
+  // ── COMING SOON ───────────────────────────────
+  // soon: true posts the card without making it buyable. It forces the SOON label, keeps the
+  // card at its sheet Sort Order instead of the sold-out group at the bottom, blocks the
+  // unlock-on-restock branch in applyCatalog, and refuses add-to-cart.
+  // To launch one: delete the soon flag and give the sheet row stock.
+  'pen-type-tirz15': {
+    name: 'PEN TYPE - TIRZ15', price: 1999, origPrice: null, emoji: '✨',
+    tag: 'SOON', tagClass: 'soon', cat: 'Weight Loss', soon: true,
+    desc: 'Tirzepatide in a disposable pen — no manual reconstitution, no mixing. A simpler device format for anyone new to GLP research.',
+    variants: [
+      { label: 'Pen Set',                       desc: '1 GLP Disposable Pen · 6mm Needle Heads · Alcohol Pads', priceAdd: 0     },
+    ],
+  },
+  'lumina-glow-1750mg': {
+    name: '⭐ LUMINA GLOW 1750MG', price: 999, origPrice: null, emoji: '✨',
+    tag: 'SOON', tagClass: 'soon', cat: 'Anti-oxidant', soon: true,
+    desc: 'NAD+ 250mg with Glutathione 1500mg in one vial — cellular energy and antioxidant support together.',
+    variants: [
+      { label: 'Vial Only',                     desc: '',                                                      priceAdd: 0     },
+    ],
+  },
+
   // ── AVAILABLE PRODUCTS ────────────────────────
   'retro-10mg': { // card restored 2026-09-22 (sheet: Retatrutide 15mg (Avisala), P-0041)
     name: 'Retatrutide 15mg', price: 1650, origPrice: null, emoji: '💉', image: 'images/retrutide15mg.jpg',
@@ -614,7 +636,9 @@ function variantSoldOut(prod, variant, mfr) {
   if (!variant) return false;
   const byMfr = mfr && prod?.mfrOptionSoldOut?.[mfr];
   if (byMfr && variant.label in byMfr) return byMfr[variant.label];
-  return !!variant.soldOut;
+  // Returned as-is, not coerced: a string ("SOON") is the label the option row prints,
+  // and `!!` would flatten it back to a plain "Sold Out".
+  return variant.soldOut || false;
 }
 
 function openModal(id) {
@@ -896,6 +920,8 @@ function addFromModal() {
   const prod = PRODUCTS[modalCurrentId];
   if (!prod) return;
   const variant = (variantsFor(prod, modalMfr) || [])[modalVariantIdx] || null;
+  // Belt and braces on an unlaunched product — the modal's button is already disabled.
+  if (prod.soon) { showToast('⏳ This one is coming soon — not available to order yet.'); return; }
   if (variantSoldOut(prod, variant, modalMfr)) { showToast('⚠️ That option is sold out.'); return; }
   if (prod.manufacturers?.length && !modalMfr) {
     document.getElementById('pmodalMfr')?.classList.add('needs-choice');
@@ -1036,6 +1062,10 @@ function initSmoothScroll() {
 //   { variants: { 'Vial Only': 'P-0024', … } } → one sheet product per card option (e.g. vial vs box)
 // A card whose sheet products are all hidden (Show on Site unticked) disappears from the site.
 const SHEET_MAP = {
+  // Coming soon — plain-string mappings, so the sheet Option Name must stay exactly
+  // 'Pen Set' / 'Vial Only' or the option stops matching and applyCatalog hides the card.
+  'pen-type-tirz15':     'P-0060',
+  'lumina-glow-1750mg':  'P-0061',
   'tirze-10mg':          { mfr: { Jinbei: 'P-0001', Avisala: 'P-0002', Chongsan: 'P-0051' } },
   'tirze-30mg':          { mfr: { Jinbei: 'P-0003', Avisala: 'P-0004', Chongsan: 'P-0052' } },
   'tirze-60mg':          { mfr: { Jinbei: 'P-0005', Chongsan: 'P-0055' } },
@@ -1200,6 +1230,14 @@ function applyCatalog(catalog) {
     }
     prod.sheetSort = Math.min(...Object.values(typeof entry === 'string' ? { a: entry } : (entry.mfr || entry.variants))
       .map(pid => sheetProducts[pid]?.sort ?? 9999));
+
+    // A SOON card is posted but not buyable. The sheet owns its price, category and grid
+    // position; it never owns its availability. Forced last so a stray stock figure typed
+    // into the sheet cannot quietly turn an unlaunched product into an orderable one.
+    if (prod.soon) {
+      prod.soldOut = 'SOON';
+      (prod.variants || []).forEach(v => { v.soldOut = 'SOON'; });
+    }
 
     refreshProductCardUI(id);
   });
@@ -1394,7 +1432,10 @@ function reorderUnavailableCards() {
     const id = item.querySelector('.pcard')?.dataset.id;
     const prod = id ? PRODUCTS[id] : null;
     const isClosed = item.classList.contains('closed') || Boolean(prod?.hidden);
-    const isUnavailable = !isClosed && Boolean(prod?.soldOut);
+    // A SOON card carries soldOut so it reads and behaves as unbuyable, but it is an
+    // announcement, not a stockout — it keeps its sheet Sort Order instead of being swept
+    // into the sold-out group at the bottom of the grid.
+    const isUnavailable = !isClosed && !prod?.soon && Boolean(prod?.soldOut);
 
     if (isClosed) closed.push(item);
     else if (isUnavailable) unavailable.push(item);
@@ -1481,6 +1522,65 @@ function initRestockBadges() {
   });
 }
 
+// ─── WELCOME POSTER ───────────────────────────
+// Shown over the storefront once per browser session. Tapping the artwork closes it and
+// scrolls to the card it advertises. Bump POSTER_KEY to show a new poster to people who
+// have already seen this one.
+const POSTER_KEY    = 'biopep_welcome_poster_v1';
+const POSTER_TARGET = 'pen-type-tirz15'; // card the poster advertises
+
+function initWelcomePoster() {
+  const overlay = document.getElementById('wposterOverlay');
+  if (!overlay) return;
+
+  // sessionStorage throws in some in-app browsers with storage blocked — never let the
+  // poster take the storefront down with it.
+  let seen = false;
+  try { seen = sessionStorage.getItem(POSTER_KEY) === '1'; } catch (e) { seen = false; }
+  if (seen) return;
+
+  const open = () => {
+    overlay.hidden = false;
+    requestAnimationFrame(() => overlay.classList.add('open'));
+    document.body.style.overflow = 'hidden';
+    try { sessionStorage.setItem(POSTER_KEY, '1'); } catch (e) { /* storage blocked — show once per load */ }
+  };
+
+  const close = (then) => {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+    // Hiding the overlay reflows the page, which cancels a smooth scroll started in the same
+    // frame — let layout settle first, or the "tap to see the pen" scroll silently does nothing.
+    setTimeout(() => {
+      overlay.hidden = true;
+      if (then) requestAnimationFrame(() => requestAnimationFrame(then));
+    }, 250);
+  };
+
+  const goToProduct = () => close(() => {
+    const card = document.querySelector(`.pcard[data-id="${POSTER_TARGET}"]`);
+    if (!card) return;
+    // Explicit scrollTo rather than scrollIntoView: the grid is re-sorted asynchronously once
+    // the sheet lands, and scrollIntoView queued across that reflow arrives late or not at all.
+    const box = card.getBoundingClientRect();
+    const top = Math.max(0, box.top + window.scrollY - Math.max(0, (window.innerHeight - box.height) / 2));
+    window.scrollTo({ top, behavior: 'smooth' });
+    card.classList.add('pcard-spotlight');
+    setTimeout(() => card.classList.remove('pcard-spotlight'), 2200);
+  });
+
+  document.getElementById('wposterImg')?.addEventListener('click', goToProduct);
+  document.getElementById('wposterCta')?.addEventListener('click', goToProduct);
+  document.getElementById('wposterClose')?.addEventListener('click', () => close());
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !overlay.hidden) close();
+  });
+
+  // Let the hero paint first; the poster is an announcement, not a gate.
+  setTimeout(open, 600);
+}
+
 // ─── INIT ─────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   renderCart();
@@ -1489,6 +1589,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSmoothScroll();
   initPreOrderDeadlines(); // must run before the sync, so closed pre-orders are already hidden
   initRestockBadges();
+  initWelcomePoster();
   reorderUnavailableCards();
   syncCatalogFromSheet();
 
